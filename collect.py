@@ -51,7 +51,7 @@ def collect_stats(super_dir, out_path):
     big_df.to_csv(out_path)
 
 base_dir = "data_new"
-cats = ["sim"]
+cats = ["sim", "treebase"]
 
 
 for cat in cats:
@@ -66,21 +66,24 @@ for cat in cats:
     out_path = os.path.join(base_dir, cat, "selection_stats.csv")
     #collect_stats(stats_dir, out_path)
 
-    stats_dir = os.path.join(base_dir, cat, "best_tt_collapsed_branch_stats")
-    out_path = os.path.join(base_dir, cat, "best_tt_collapsed_branch_stats.csv")
+    #stats_dir = os.path.join(base_dir, cat, "best_tt_collapsed_branch_stats")
+    #out_path = os.path.join(base_dir, cat, "best_tt_collapsed_branch_stats.csv")
     #collect_stats(stats_dir, out_path)
 
-    
     stats_dir = os.path.join(base_dir, cat, "best_branch_stats")
     out_path = os.path.join(base_dir, cat, "best_branch_stats.csv")
     #collect_stats(stats_dir, out_path)
     
-    stats_dir = os.path.join(base_dir, cat, "consensus_branch_stats")
-    out_path = os.path.join(base_dir, cat, "consensus_branch_stats.csv")
+    #stats_dir = os.path.join(base_dir, cat, "best_default_branch_stats")
+    #out_path = os.path.join(base_dir, cat, "best_default_branch_stats.csv")
     #collect_stats(stats_dir, out_path)
-
-    stats_dir = os.path.join(base_dir, cat, "shalrt_branch_stats")
-    out_path = os.path.join(base_dir, cat, "shalrt_branch_stats.csv")
+    
+    #stats_dir = os.path.join(base_dir, cat, "best_expanded_branch_stats")
+    #out_path = os.path.join(base_dir, cat, "best_expanded_branch_stats.csv")
+    #collect_stats(stats_dir, out_path)
+    
+    #stats_dir = os.path.join(base_dir, cat, "consensus_branch_stats")
+    #out_path = os.path.join(base_dir, cat, "consensus_branch_stats.csv")
     #collect_stats(stats_dir, out_path)
 
 
@@ -93,10 +96,9 @@ for cat in cats:
     out_path = os.path.join(base_dir, cat, "branch_stats.csv")
     #collect_stats(stats_dir, out_path)
 
-    if cat != "treebase":
-        label_dir = os.path.join(base_dir, cat, "difficulty_labels")
-        out_path = os.path.join(base_dir, cat, "difficulty_labels.csv")
-        #collect_difficulties_old(label_dir, out_path)
+    label_dir = os.path.join(base_dir, cat, "difficulty_labels")
+    out_path = os.path.join(base_dir, cat, "difficulty_labels.csv")
+    #collect_difficulties_old(label_dir, out_path)
 
 
 base_dir = "difficult_data"
@@ -106,30 +108,25 @@ cats = ["evonaps_difficult", "alisim2"]
 for cat in cats:
     label_dir = os.path.join(base_dir, cat, "difficulty_labels")
     out_path = os.path.join(base_dir, cat, "difficulty_labels.csv")
-    collect_difficulties(label_dir, out_path)
+    #collect_difficulties(label_dir, out_path)
 
     out_path = os.path.join(base_dir, cat, "difficulty_labels_collapsed.csv")
-    collect_difficulties(label_dir, out_path, collapsed = True)
+    #collect_difficulties(label_dir, out_path, collapsed = True)
 
     stats_dir = os.path.join(base_dir, cat, "selection_stats")
     out_path = os.path.join(base_dir, cat, "selection_stats.csv")
-    collect_stats(stats_dir, out_path)
+    #collect_stats(stats_dir, out_path)
 
     stats_dir = os.path.join(base_dir, cat, "best_tt_collapsed_branch_stats")
     out_path = os.path.join(base_dir, cat, "best_tt_collapsed_branch_stats.csv")
     #collect_stats(stats_dir, out_path)
 
-
     stats_dir = os.path.join(base_dir, cat, "best_branch_stats")
     out_path = os.path.join(base_dir, cat, "best_branch_stats.csv")
-    collect_stats(stats_dir, out_path)
+    #collect_stats(stats_dir, out_path)
 
     stats_dir = os.path.join(base_dir, cat, "consensus_branch_stats")
     out_path = os.path.join(base_dir, cat, "consensus_branch_stats.csv")
-    #collect_stats(stats_dir, out_path)
-
-    stats_dir = os.path.join(base_dir, cat, "shalrt_branch_stats")
-    out_path = os.path.join(base_dir, cat, "shalrt_branch_stats.csv")
     #collect_stats(stats_dir, out_path)
 
 

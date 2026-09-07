@@ -47,8 +47,10 @@ for cat, msa_names in all_msa_names.items():
 
 
 bootstrapping_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "bootstrapping")
+bootstrapping_noadp_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "bootstrapping_noadp")
 best_support_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "support_best")
 best_expanded_support_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "support_best_expanded")
+best_default_support_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "support_best_default")
 #search80_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "search80")
 #search100_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "search100")
 #au_prefix = os.path.join(basedir, "{cat}", "raxml", "{msa}", "au")
@@ -60,23 +62,30 @@ collapsed_label_prefix = os.path.join(basedir, "{cat}", "difficulty_labels", "{m
 #consensus_branch_stats_path = os.path.join(basedir, "{cat}", "consensus_branch_stats", "{msa}.csv")
 best_branch_stats_path = os.path.join(basedir, "{cat}", "best_branch_stats", "{msa}.csv")
 #best_expanded_branch_stats_path = os.path.join(basedir, "{cat}", "best_expanded_branch_stats", "{msa}.csv")
+best_default_branch_stats_path = os.path.join(basedir, "{cat}", "best_default_branch_stats", "{msa}.csv")
 #best_branch_stats_collapsed_path = os.path.join(basedir, "{cat}", "best_tt_collapsed_branch_stats", "{msa}.csv")
+
+bootstraps_noadp_path = os.path.join(basedir, "{cat}", "raxml", "{msa}", "bootstrapping_noadp.raxml.bootstraps")
 
 rule all:
     input:
         #expand(best_branch_stats_collapsed_path, cat = ["sim"], msa=all_new_msa_names["sim"]),
-        expand(best_branch_stats_path, cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
-        expand(best_branch_stats_path, cat = ["sim"], msa=all_new_msa_names["sim"]),
+        expand(bootstraps_noadp_path, cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
+        expand(bootstraps_noadp_path, cat = ["sim"], msa=all_new_msa_names["sim"]),
+        #expand(best_branch_stats_path, cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
+        #expand(best_branch_stats_path, cat = ["sim"], msa=all_new_msa_names["sim"]),
         #expand(best_expanded_branch_stats_path, cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
         #expand(best_expanded_branch_stats_path, cat = ["sim"], msa=all_new_msa_names["sim"]),
+        #expand(best_default_branch_stats_path, cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
+        #expand(best_default_branch_stats_path, cat = ["sim"], msa=all_new_msa_names["sim"]),
         #expand(consensus_branch_stats_path, cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
         #expand(consensus_branch_stats_path, cat = ["sim"], msa=all_new_msa_names["sim"]),
         #expand(search80_prefix + ".raxml.mlTrees", cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
         #expand(search80_prefix + ".raxml.mlTrees", cat = ["sim"], msa=all_new_msa_names["sim"]),
         #expand(search100_prefix + ".raxml.mlTreesCollapsedStrict", cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
         #expand(search100_prefix + ".raxml.mlTreesCollapsedStrict", cat = ["sim"], msa=all_new_msa_names["sim"]),
-        expand(label_prefix + ".csv", cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
-        expand(label_prefix + ".csv", cat = ["sim"], msa=all_new_msa_names["sim"]),
+        #expand(label_prefix + ".csv", cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
+        #expand(label_prefix + ".csv", cat = ["sim"], msa=all_new_msa_names["sim"]),
         #expand(collapsed_label_prefix + ".csv", cat = ["treebase"], msa=all_new_msa_names["treebase"]) + \
         #expand(collapsed_label_prefix + ".csv", cat = ["sim"], msa=all_new_msa_names["sim"]),
 
@@ -86,10 +95,12 @@ rule all:
 
 
 include: "rules/bootstrapping.smk"
+include: "rules/bootstrapping_noadp.smk"
 include: "rules/collapse_best_tree.smk"
 include: "rules/collapse_bootstrap_trees.smk"
 include: "rules/support_best.smk"
 #include: "rules/support_best_expanded.smk"
+include: "rules/support_best_default.smk"
 #include: "rules/search80.smk"
 #include: "rules/fuse_ml_trees.smk"
 #include: "rules/collapse_ml_trees.smk"
@@ -104,6 +115,7 @@ include: "rules/generate_label.smk"
 #include: "rules/find_best_tree_collapsed.smk"
 include: "rules/evaluate_branches_best.smk"
 #include: "rules/evaluate_branches_best_expanded.smk"
+include: "rules/evaluate_branches_best_default.smk"
 #include: "rules/evaluate_branches_best_collapsed.smk"
 #include: "rules/evaluate_branches_consensus.smk"
 #include: "rules/remove_duplicates_from_true_tree.smk"
