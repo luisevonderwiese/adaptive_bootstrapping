@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
@@ -64,12 +65,17 @@ def plot_nodup_effect(base_dir, base_dir_nodup, data_type):
     if not os.path.isdir(plots_dir):
         os.makedirs(plots_dir)
     df = pd.read_csv(os.path.join(base_dir_nodup, data_type, "difficulty_labels.csv")).merge(pd.read_csv(os.path.join(base_dir, data_type, "difficulty_labels.csv"), index_col=0), on = "dataset", how = "inner", suffixes = ["_nodup", "_old"])
-    print(len(df[df["difficulty_old"] >= df["difficulty_nodup"]]) / len(df))
+    df = df.merge(pd.read_csv(os.path.join(base_dir_nodup, data_type, "dedup_effect.csv"), index_col=0), on = "dataset", how = "inner")
+    df = df[df["effect"] == df["effect"]]
+    all = len(df)
+    df = df[df["effect"] > 0]
+    print("Ratio with removed duplicates", (len(df) /  all))
+    df["diff"] = df["difficulty_nodup"] - df["difficulty_old"]
     equal = 0
     increase = 0
     decrease = 0
     for i, row in df.iterrows():
-        diff = row["difficulty_nodup"] - row["difficulty_old"]
+        diff = row["diff"]
         if diff == 0:
             equal += 1
         elif diff > 0:
@@ -77,33 +83,54 @@ def plot_nodup_effect(base_dir, base_dir_nodup, data_type):
         else:
             decrease += 1
 
-    print("equal", str(equal / len(df)))
-    print("increase", str(increase / len(df)))
+    #print("equal", str(equal / len(df)))
+    #print("increase", str(increase / len(df)))
     print("decrease", str(decrease / len(df)))
+
+    #plt.figure(figsize=(9, 6))
+    #plt.scatter(df["difficulty_old"], df["difficulty_nodup"], s = 6)
+    #plt.xlabel("difficult (original)")
+    #plt.ylabel("difficulty (no dup.)")
+    #plt.gca().axline((0, 0), slope=1, color='grey', linestyle = "--")
+    #plt.savefig(os.path.join(plots_dir, "pythia_nodup_effect.png"))
+    #plt.clf()
+
     plt.figure(figsize=(9, 6))
-    plt.scatter(df["difficulty_old"], df["difficulty_nodup"], s = 6)
-    plt.xlabel("difficult (original)")
-    plt.ylabel("difficulty (no dup.)")
+    plt.scatter(df["relative_effect"], df["diff"], s = 6)
+    plt.xlabel("relative taxa difference")
+    plt.ylabel("difficulty diff")
+    plt.xscale("log")
+    plt.gca().axhline(0.0, color='grey', linestyle = "--")
+    plt.savefig(os.path.join(plots_dir, "pythia_nodup_effect_rel.png"))
+    plt.clf()
+    #print(np.mean(df[df["diff"] > 0]["relative_effect"]))
+    #print(np.mean(df[df["diff"] <= 0]["relative_effect"]))
+
+def plot_emp_sim(base_dir):
+    plots_dir = os.path.join(base_dir, "plots")
+    if not os.path.isdir(plots_dir):
+        os.makedirs(plots_dir)
+    sim_path = os.path.join(base_dir, "sim", "difficulty_labels.csv")
+    emp_path = os.path.join(base_dir, "treebase", "difficulty_labels.csv")
+    df = pd.read_csv(emp_path).merge(pd.read_csv(sim_path, index_col=0), on = "dataset", how = "inner", suffixes = ["_emp", "_sim"])
+    sub_df = df[(df["difficulty_emp"] > 0.7) & (df["difficulty_sim"] > 0.7)]
+    print(len(df))
+    print(len(sub_df))
+    plt.figure(figsize=(9, 6))
+    plt.scatter(df["difficulty_emp"], df["difficulty_sim"], s = 6)
     plt.gca().axline((0, 0), slope=1, color='grey', linestyle = "--")
-    plt.savefig(os.path.join(plots_dir, "pythia_nodup.png"))
+    plt.xlabel("empirical")
+    plt.ylabel("simulated")
+    out_path = os.path.join(plots_dir, "diffculty_emp_sim.png")
+    plt.savefig(out_path)
     plt.clf()
 
 
 
-
-
-#plot_accuracy("difficult_data", "alisim2", False)
-#plot_accuracy("difficult_data", "alisim2", True)
-#plot_accuracy("difficult_data", "evonaps_difficult", False)
-#plot_accuracy("difficult_data", "evonaps_difficult", True)
-
-#plot_accuracy("data", "sim", False)
-plot_accuracy("data", "sim", True)
-#plot_accuracy("data", "treebase", False)
-plot_accuracy("data", "treebase", True)
-
-#plot_collapse_effect("data", "sim")
-#plot_collapse_effect("data", "treebase")
+#plot_accuracy("data", "sim", True)
+#plot_accuracy("data", "treebase", True)
 
 plot_nodup_effect("data_reworked", "data", "sim")
 plot_nodup_effect("data_reworked", "data", "treebase")
+
+#plot_emp_sim("data")

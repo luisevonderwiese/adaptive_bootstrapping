@@ -29,10 +29,15 @@ def combined_plots(branch_stats, support_data, group_by, remove_collapsed, plots
         plt.close()
 
 def load_data(data_type, branch_stats):
+    other = "treebase"
+    if data_type == "treebase":
+        other = "sim"
     print("loading data", data_type, branch_stats)
     data_dir = os.path.join("data", data_type)
     input_df = pd.read_csv(os.path.join(data_dir, branch_stats + "_branch_stats.csv"), index_col=0)
     input_df = input_df.merge(pd.read_csv(os.path.join(data_dir, "difficulty_labels.csv"), index_col=0), on = "dataset", how = "inner")
+    input_df = input_df.merge(pd.read_csv(os.path.join("data", other, "difficulty_labels.csv"), index_col=0), on = "dataset", how = "inner", suffixes = ["", "_other"])
+    #input_df = input_df[(abs(input_df["difficulty"] - input_df["difficulty_other"]) < 0.1)]
     #input_df = input_df.merge(pd.read_csv(os.path.join(data_dir, "difficulty_labels_collapsed.csv"), index_col=0), on = "dataset", how = "inner")
     input_df = input_df.merge(pd.read_csv(os.path.join(data_dir, "difficulty_prediction.csv"), index_col=0), on = "dataset", how = "inner")
     input_df = input_df.merge(pd.read_csv(os.path.join(data_dir, "selection_stats.csv"), index_col=0), on = "dataset", how = "inner")
@@ -40,10 +45,11 @@ def load_data(data_type, branch_stats):
         assert len(input_df[(input_df["collapsed"] == False) & (input_df["zero"])]) == 0
     print(str(len(input_df)), "branches")
     print(str(len(list(set(input_df["dataset"])))), "datasets")
+    #input_df = util.dataset_zero_ratios(input_df)
     return input_df
 
 def filter_input(input_df):
-    input_df = input_df[input_df["r_z"] < 0.5]
+    #input_df = input_df[input_df["r_z"] < 0.5]
     input_df = input_df[input_df["max_brlen"] < 1]
     return input_df
 
@@ -55,7 +61,7 @@ branch_stats = "best"
 group_by = "difficulty" #"difficulty_collapsed"
 support_data = "sbs_Support"
 
-combined_plots(branch_stats, support_data, group_by, remove_collapsed, os.path.join("data/plots", branch_stats, group_by))
+#combined_plots(branch_stats, support_data, group_by, remove_collapsed, os.path.join("data/plots", branch_stats, group_by))
 
 data_type = "sim" #"treebase"
 
@@ -66,6 +72,9 @@ if not os.path.isdir(plots_dir):
 input_df = load_data(data_type, branch_stats)
 #input_df = util.remove_small_buckets(input_df, support_data, group_by, remove_collapsed, plots_dir, auto = False, plot = True, threshold = 0.5, auto_threshold = 1000)
 #input_df = filter_input(input_df)
+#util.try_sth(input_df)
+#assert(False)
+
 
 if data_type == "treebase":
     bucket_df = util.get_bucket_df(input_df, support_data, group_by, truth_available = False, remove_collapsed = remove_collapsed)
@@ -74,6 +83,7 @@ else:
     print("Determining general threshold")
     t = util.threshold(input_df, support_data, level_of_risk, remove_collapsed)
     print(t)
+    #util.avg_range_confidence(input_df, support_data, group_by, t)
     t2 = util.threshold(input_df, support_data, level_of_risk2, remove_collapsed)
     print(t2)
     util.plot_confidence_all(big_meta_df, plots_dir, "", level_of_risk, t, level_of_risk2, t2)
@@ -90,6 +100,6 @@ if data_type == "sim":
     util.plot_prop("auc", bucket_df, group_by, plots_dir, param = 0, vlines = True)
     util.plot_supports(bucket_df, group_by, plots_dir, vlines = True)
     util.plot_fixed_threshold(bucket_df, group_by, plots_dir)
-    #util.plot_confusion(bucket_df, group_by, plots_dir)
+    util.plot_confusion(bucket_df, group_by, plots_dir)
     util.plot_ind_thresholds(bucket_df, group_by, plots_dir)
     util.auc_buckets(bucket_df, group_by)
