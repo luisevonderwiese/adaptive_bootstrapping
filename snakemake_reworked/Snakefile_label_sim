@@ -4,8 +4,8 @@ import pathlib
 
 
 
-d = "../data/sim/msa" 
-res_d = "../data/sim/difficulty_labels"
+d = "../data_reworked/sim/msa" 
+res_d = "../data_reworked/sim/difficulty_labels"
 msa_paths = [os.path.join(d, fn) for fn in os.listdir(d)]
 msa_names = [str(os.path.split(pth)[1]).split(".")[0] for pth in msa_paths]
 msa_names = [name for name in msa_names if name != ""]
@@ -35,13 +35,25 @@ rule bootstrapping:
         disk_mb = 4000,
         run_time = 480,
     shell:
-    	"label "
-    	"-m {params.msa} "
-    	"-r /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/raxml-ng "
-    	"-i /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/iqtree2 "
-    	"-p {params.prefix} "
-    	"--ntrees 100 "
-    	"> {log.raxml_log} "
+        "label "
+        "--msa {params.msa} "
+        "--model  GTR+G "
+        "--prefix {params.prefix} "
+        "--raxmlng /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/raxml-ng "
+        "--iqtree /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/iqtree2 "
+        "--ntrees 100 "
+        "--seed 2 "
+        "--threads 8 "
+        "--redo "
+        "> {log.raxml_log} "
+#    	"label "
+#    	"-m {params.msa} "
+#    	"-r /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/raxml-ng "
+#    	"-i /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/iqtree2 "
+#    	"-p {params.prefix} "
+#
+#    	"--ntrees 100 "
+#    	"> {log.raxml_log} "
 
 
 

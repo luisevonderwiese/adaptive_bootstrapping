@@ -33,13 +33,24 @@ rule bootstrapping:
         disk_mb = 4000,
         run_time = 480,
     shell:
-    	"label "
-    	"-m {params.msa} "
-    	"-r /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/raxml-ng "
-    	"-i /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/iqtree2 "
-    	"-p {params.prefix} "
-    	"--ntrees 100 "
-    	"> {log.raxml_log} "
+        "label "
+        "--msa {params.msa} "
+        "--model  GTR+G "
+        "--prefix {params.prefix} "
+        "--raxmlng /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/raxml-ng "
+        "--iqtree /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/iqtree2 "
+        "--ntrees 100 "
+        "--seed 2 "
+        "--threads 8 "
+        "--redo "
+        "> {log.raxml_log} "
+#    	"label "
+#    	"-m {params.msa} "
+#    	"-r /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/raxml-ng "
+#    	"-i /hits/fast/cme/haeusele/adaptive_bootstrapping/snakemake_new/bin/iqtree2 "
+#    	"-p {params.prefix} "
+#    	"--ntrees 100 "
+#    	"> {log.raxml_log} "
 
 
 
