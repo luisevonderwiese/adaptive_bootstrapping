@@ -4,12 +4,12 @@ import pathlib
 
 
 
-d = "../data/sim/msa"
-res_d = "../data/sim/bootstrapping"
+d = "../data_new/sim/msa"
+res_d = "../data_reworked/sim/bootstrapping"
 msa_paths = [os.path.join(d, fn) for fn in os.listdir(d)]
 msa_names = [str(os.path.split(pth)[1]).split(".")[0] for pth in msa_paths]
 msa_names = [name for name in msa_names if name != ""]
-msa_paths = [os.path.join(msa_path, "gtr_g_sim_msa.fasta") for msa_path in msa_paths]
+msa_paths = [os.path.join(msa_path, "msa.fasta") for msa_path in msa_paths]
 msas = dict(zip(msa_names, msa_paths))
 
 raxmlng_prefix = pathlib.Path(res_d) / "{msa}"/ "bootstrap"
@@ -35,12 +35,14 @@ rule bootstrapping:
         disk_mb = 4000,
         run_time = 480,
     shell:
-        "./raxml-ng --all "
+        "./../snakemake_new/bin/raxml-ng --all "
         "--msa {params.msa} "
         "--model  GTR+G "
         "--bs-trees 100 "
         "--bs-metric fbp "
         "--prefix {params.prefix} "
+        "--adaptive off "
+        "--tree pars{{10}},rand{{10}} "
         "--seed 2 "
         "--threads 8 "
         "--force model_lh_impr "
