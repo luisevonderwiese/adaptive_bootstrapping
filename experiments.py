@@ -36,6 +36,7 @@ def load_data(data_type, branch_stats):
     data_dir = os.path.join("data", data_type)
     input_df = pd.read_csv(os.path.join(data_dir, branch_stats + "_branch_stats.csv"), index_col=0)
     input_df = input_df.merge(pd.read_csv(os.path.join(data_dir, "difficulty_labels.csv"), index_col=0), on = "dataset", how = "inner")
+    input_df = input_df.merge(pd.read_csv(os.path.join("data/treebase/gap_percentage.csv"), index_col=0), on = "dataset", how = "inner")
     input_df = input_df.merge(pd.read_csv(os.path.join("data", other, "difficulty_labels.csv"), index_col=0), on = "dataset", how = "inner", suffixes = ["", "_other"])
     #input_df = input_df[(abs(input_df["difficulty"] - input_df["difficulty_other"]) < 0.1)]
     #input_df = input_df.merge(pd.read_csv(os.path.join(data_dir, "difficulty_labels_collapsed.csv"), index_col=0), on = "dataset", how = "inner")
@@ -46,6 +47,8 @@ def load_data(data_type, branch_stats):
     print(str(len(input_df)), "branches")
     print(str(len(list(set(input_df["dataset"])))), "datasets")
     #input_df = util.dataset_zero_ratios(input_df)
+    input_df = input_df[input_df["incomparable_taxa"] < 10]
+    #input_df = input_df[input_df["gap_percentage"] < 50]
     return input_df
 
 def filter_input(input_df):
@@ -63,7 +66,7 @@ support_data = "sbs_Support"
 
 #combined_plots(branch_stats, support_data, group_by, remove_collapsed, os.path.join("data/plots", branch_stats, group_by))
 
-data_type = "sim" #"treebase"
+data_type = "treebase" #"treebase"
 
 plots_dir = os.path.join("data", data_type, "plots", branch_stats, group_by)
 if not os.path.isdir(plots_dir):
