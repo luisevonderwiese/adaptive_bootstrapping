@@ -6,10 +6,9 @@ import pathlib
 d = "../data_new/treebase/msa"
 res_d = "../data_reworked/treebase/difficulty_labels"
 msa_paths = [os.path.join(d, fn, "msa.fasta") for fn in os.listdir(d)]
-msa_names = [str(os.path.split(pth)[1]).split(".")[0] for pth in msa_paths]
+msa_names = [fn.split(".")[0] for fn in os.listdir(d)]
 msa_names = [name for name in msa_names if name != ""]
 msas = dict(zip(msa_names, msa_paths))
-
 raxmlng_prefix = pathlib.Path(res_d) / "{msa}"/ "labelGen"
 
 rule all:

@@ -158,7 +158,7 @@ for dir_name in os.listdir(msa_dir):
     out_path = os.path.join(out_dir, dataset + ".csv")
     if os.path.isfile(out_path):
         continue
-    evaluate_dataset(   tree_inf_path = os.path.join(base_dir, "raxml", dataset, "fbp.raxml.support"), \
+    evaluate_dataset(   tree_inf_path = os.path.join(base_dir, "raxml", dataset, "bootstrap.raxml.support"), \
                         msa_path = os.path.join(msa_dir, dir_name), \
                         out_path = out_path, \
                         support_metric = "sbs_Support", \

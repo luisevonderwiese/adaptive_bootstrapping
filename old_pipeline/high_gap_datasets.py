@@ -17,8 +17,13 @@ def incomparable_taxa(aln):
     n_taxa = len(names)
     valid_chars = set("ACGT")
     comparables = [0 for _ in range(n_taxa)]
+    all_gap_count = 0
     # Calculate pairwise p-distances
     for i in range(n_taxa):
+        all_gap = np.all(np.isin(seqs[i], list(valid_chars)) == False)
+        if all_gap:
+            all_gap_count += 1
+            continue
         for j in range(i + 1, n_taxa):
             comparable = (
                 np.isin(seqs[i], list(valid_chars)) &
@@ -30,7 +35,7 @@ def incomparable_taxa(aln):
                 comparables[i] += 1
                 comparables[j] += 1
 
-    return comparables.count(0)
+    return (comparables.count(0), all_gap_count)
 
 msa_dir = "data_new/treebase/msa/"
 res = []
@@ -40,10 +45,14 @@ for dataset in os.listdir(msa_dir):
         continue
     emp_align = AlignIO.read(emp_msa_path, "fasta")
     p = gap_percentage(emp_align)
-    i = incomparable_taxa(emp_align)
-    res.append([dataset.split(".")[0], p, i])
+    i, a = incomparable_taxa(emp_align)
+    if i != a:
+        print(dataset)
+        print(i)
+        print(a)
+    res.append([dataset.split(".")[0], p, i, a])
 
-df = pd.DataFrame(res, columns = ["dataset", "gap_percentage", "incomparable_taxa"])
+df = pd.DataFrame(res, columns = ["dataset", "gap_percentage", "incomparable_taxa", "all_gap_taxa"])
 df.to_csv("data_new/treebase/gap_percentage.csv")
 
 

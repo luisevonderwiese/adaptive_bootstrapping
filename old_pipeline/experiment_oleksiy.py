@@ -42,16 +42,16 @@ if not os.path.isdir(plots_dir):
     os.makedirs(plots_dir)
 
 dfs = {}
-dfs["all_collapsed"] = load_data("data/sim/best_branch_stats.csv")
+dfs["collapsed"] = load_data("data/sim/best_branch_stats.csv")
 
 df = load_data("data/sim/best_default_branch_stats.csv")
-dfs["nothing_collapsed"] = df
-df = df.merge(load_data("data/sim/best_branch_stats.csv"), on = ["dataset", "branchID"], how = "inner", suffixes = ["", "_other"])
-df = df[df["collapsed_other"] == False]
-dfs["ref_collapsed"] = df
+dfs["not collapsed"] = df
+#df = df.merge(load_data("data/sim/best_branch_stats.csv"), on = ["dataset", "branchID"], how = "inner", suffixes = ["", "_other"])
+#df = df[df["collapsed_other"] == False]
+#dfs["ref_collapsed"] = df
 
 for name, df in dfs.items():
-    if name in ["nothing_collapsed", "ref_collapsed"]:
+    if name in ["nothing_collapsed", "ref_collapsed", "not collapsed"]:
         support_data = "sbs_Support_default"
     else:
         support_data = "sbs_Support"
@@ -74,7 +74,7 @@ alphas = {}
 powers = {}
 scores = []
 for name, df in dfs.items():
-    if name in ["nothing_collapsed", "ref_collapsed"]:
+    if name in ["nothing_collapsed", "ref_collapsed", "not collapsed"]:
         support_data = "sbs_Support_default"
     else:
         support_data = "sbs_Support"

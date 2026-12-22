@@ -9,6 +9,8 @@ def load_data(data_type):
     data_dir = os.path.join("data_reworked", data_type)
     input_df = pd.read_csv(os.path.join(data_dir, "branch_stats.csv"), index_col=0)
     input_df = input_df.merge(pd.read_csv(os.path.join(data_dir, "difficulty_labels.csv"), index_col=0), on = "dataset", how = "inner")
+    input_df = input_df.merge(pd.read_csv(os.path.join("data/treebase/gap_percentage.csv"), index_col=0), on = "dataset", how = "inner")
+    input_df = input_df[input_df["incomparable_taxa"] == 0]
     input_df["collapsed"] = False
     assert len(input_df[(input_df["zero"] == False) & (input_df["zero"] == True)]) == 0
     print(str(len(input_df)), "branches")
@@ -23,7 +25,7 @@ remove_collapsed = False
 
 support_data = "sbs_Support"
 
-data_type = "sim" #"treebase"
+data_type = "treebase" #"treebase"
 
 plots_dir = os.path.join("data_reworked", data_type, "plots", group_by)
 if not os.path.isdir(plots_dir):

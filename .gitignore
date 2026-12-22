@@ -1,9 +1,12 @@
 data/
 data_new/
+data_newnew/
+data_stale/
 test_data/
 sim_data_sampling/output
 snakemake_new/.snakemake/
 old_scripts/
+**/.snakemake
 
 
 bayesboot_data/
